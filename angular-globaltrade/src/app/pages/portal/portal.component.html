@@ -1,0 +1,247 @@
+<div class="bg-white">
+      <div class="container mx-auto">
+        <div class="flex flex-col md:flex-row min-h-screen">
+          <!-- Side Menu -->
+          <aside class="w-full md:w-64 bg-gray-50 border-r border-gray-200 p-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-8">Client Portal</h2>
+            <nav class="space-y-2">
+              <a *ngFor="let item of menuItems" href="#" (click)="$event.preventDefault(); activeView.set(item.id)" 
+                 class="flex items-center px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-100 hover:text-blue-700 transition-colors"
+                 [ngClass]="{'bg-blue-100 text-blue-700 font-semibold': activeView() === item.id}">
+                <span class="w-6 h-6 mr-3" [innerHTML]="item.icon"></span>
+                <span>{{ item.label }}</span>
+              </a>
+            </nav>
+          </aside>
+
+          <!-- Main Section -->
+          <main class="flex-1 p-6 md:p-10 bg-white">
+            <div [ngSwitch]="activeView()">
+              
+              <!-- Shipments View -->
+              <div *ngSwitchCase="'shipments'">
+                <h1 class="text-3xl font-bold text-gray-800 mb-6">Active Shipments</h1>
+                <div *ngFor="let shipment of shipments(); let i = index" class="bg-gray-50 border border-gray-200 rounded-lg p-6 mb-6">
+                  <div class="flex justify-between items-start mb-4">
+                    <div>
+                      <h3 class="text-xl font-bold text-gray-800">Shipment #{{shipment.id}}</h3>
+                      <p class="text-gray-500">To: {{shipment.destination}}</p>
+                    </div>
+                    <span class="text-sm font-medium px-3 py-1 rounded-full" [ngClass]="shipment.statusClass">{{shipment.status}}</span>
+                  </div>
+                  <!-- Timeline -->
+                  <div class="relative pt-2">
+                     <div *ngFor="let event of shipment.timeline" class="relative pl-10 pb-8 timeline-item">
+                        <div class="absolute left-0 top-1.5 w-5 h-5 rounded-full timeline-icon" [ngClass]="event.active ? 'bg-blue-600 border-4 border-white' : 'bg-gray-300 border-4 border-white'">
+                            <span *ngIf="event.active" class="absolute inset-0 flex items-center justify-center text-white" [innerHTML]="ICONS.checkCircle"></span>
+                        </div>
+                        <p class="font-semibold text-gray-800">{{event.title}}</p>
+                        <p class="text-sm text-gray-500">{{event.date}}</p>
+                     </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- RFQ View -->
+              <div *ngSwitchCase="'rfq'">
+                <h1 class="text-3xl font-bold text-gray-800 mb-6">Request for Quotation (RFQ)</h1>
+                <form [formGroup]="rfqForm" (ngSubmit)="submitRfq()" class="bg-gray-50 border border-gray-200 rounded-lg p-8 max-w-2xl">
+                  <div class="space-y-6">
+                    <div><label class="font-semibold text-gray-700">Product Name / Description</label><input type="text" formControlName="productName" class="mt-2 w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g., Premium Cotton Fabric Rolls"></div>
+                    <div><label class="font-semibold text-gray-700">Quantity</label><input type="text" formControlName="quantity" class="mt-2 w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g., 1000 Rolls / 2 Tons"></div>
+                    <div><label class="font-semibold text-gray-700">Destination (Port / City, Country)</label><input type="text" formControlName="destination" class="mt-2 w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g., Port of Rotterdam, Netherlands"></div>
+                    <div><label class="font-semibold text-gray-700">Additional Specifications</label><textarea rows="4" formControlName="specifications" class="mt-2 w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Any specific requirements..."></textarea></div>
+                    <button type="submit" [disabled]="rfqForm.invalid" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 disabled:bg-gray-400 transition-colors">
+                      Submit Request
+                    </button>
+                  </div>
+                </form>
+
+                <!-- Existing RFQs -->
+                <div *ngIf="quotations().length > 0" class="mt-12">
+                  <h2 class="text-2xl font-bold text-gray-800 mb-6">Your Quotation Requests</h2>
+                  <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                    <table class="min-w-full divide-y divide-gray-200">
+                      <thead class="bg-gray-50">
+                        <tr>
+                          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Destination</th>
+                          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                        </tr>
+                      </thead>
+                      <tbody class="bg-white divide-y divide-gray-200">
+                        <tr *ngFor="let rfq of quotations()">
+                          <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ rfq.product_name }}</td>
+                          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ rfq.destination }}</td>
+                          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ rfq.quantity }}</td>
+                          <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full"
+                                  [ngClass]="{
+                                    'bg-yellow-100 text-yellow-800': rfq.status === 'Pending',
+                                    'bg-green-100 text-green-800': rfq.status === 'Processed',
+                                    'bg-red-100 text-red-800': rfq.status === 'Cancelled'
+                                  }">
+                              {{ rfq.status }}
+                            </span>
+                          </td>
+                          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ rfq.date }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Payments View -->
+              <div *ngSwitchCase="'payments'">
+                 <h1 class="text-3xl font-bold text-gray-800 mb-6">Payment History</h1>
+
+                 <!-- Desktop Table View -->
+                 <div class="hidden md:block overflow-x-auto bg-white border border-gray-200 rounded-lg">
+                    <table class="w-full text-left payments-table">
+                        <thead class="bg-gray-50"><tr class="border-b"><th class="p-4 font-semibold">Invoice ID</th><th class="p-4 font-semibold">Date</th><th class="p-4 font-semibold">Amount</th><th class="p-4 font-semibold">Status</th><th class="p-4 font-semibold">Action</th></tr></thead>
+                        <tbody>
+                            <tr *ngFor="let invoice of invoices$ | async" class="border-b hover:bg-gray-50">
+                                <td class="p-4">{{invoice.id}}</td><td class="p-4">{{invoice.date}}</td><td class="p-4">{{invoice.amount}}</td>
+                                <td class="p-4"><span class="px-2 py-1 text-xs font-medium rounded-full" [ngClass]="invoice.statusClass">{{invoice.status}}</span></td>
+                                <td class="p-4"><a href="#" (click)="$event.preventDefault(); viewInvoice(invoice.id)" class="text-blue-600 font-semibold hover:underline">View</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                 </div>
+
+                 <!-- Mobile Card View -->
+                 <div class="md:hidden space-y-4">
+                   <div *ngFor="let invoice of invoices$ | async" class="bg-white border border-gray-200 rounded-lg p-4">
+                     <div class="flex justify-between items-center mb-2">
+                       <span class="font-bold text-gray-800">Invoice #{{invoice.id}}</span>
+                       <span class="px-2 py-1 text-xs font-medium rounded-full" [ngClass]="invoice.statusClass">{{invoice.status}}</span>
+                     </div>
+                     <div class="text-sm text-gray-600 mb-2"><b>Date:</b> {{invoice.date}}</div>
+                     <div class="text-sm text-gray-600 mb-4"><b>Amount:</b> {{invoice.amount}}</div>
+                     <a href="#" (click)="$event.preventDefault(); viewInvoice(invoice.id)" class="text-blue-600 font-semibold hover:underline">View Details</a>
+                   </div>
+                 </div>
+
+              </div>
+
+              <!-- Dashboard View -->
+               <div *ngSwitchCase="'dashboard'">
+                 <h1 class="text-3xl font-bold text-gray-800 mb-6">Dashboard Overview</h1>
+
+                 <!-- Stats Cards -->
+                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                   <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-lg p-6 shadow-lg">
+                     <div class="flex items-center justify-between mb-2">
+                       <span class="text-sm font-medium opacity-90">Active Shipments</span>
+                       <span class="w-8 h-8" [innerHTML]="ICONS.truck"></span>
+                     </div>
+                     <div class="text-3xl font-bold">{{ shipments().length }}</div>
+                     <p class="text-xs opacity-80 mt-2">Currently in transit</p>
+                   </div>
+
+                   <div class="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-lg p-6 shadow-lg">
+                     <div class="flex items-center justify-between mb-2">
+                       <span class="text-sm font-medium opacity-90">Delivered</span>
+                       <span class="w-8 h-8" [innerHTML]="ICONS.checkCircle"></span>
+                     </div>
+                     <div class="text-3xl font-bold">{{ getDeliveredCount() }}</div>
+                     <p class="text-xs opacity-80 mt-2">Successfully completed</p>
+                   </div>
+
+                   <div class="bg-gradient-to-br from-yellow-500 to-yellow-600 text-white rounded-lg p-6 shadow-lg">
+                     <div class="flex items-center justify-between mb-2">
+                       <span class="text-sm font-medium opacity-90">Pending Invoices</span>
+                       <span class="w-8 h-8" [innerHTML]="ICONS.fileText"></span>
+                     </div>
+                     <div class="text-3xl font-bold">{{ ((invoices$ | async) || []).length }}</div>
+                     <p class="text-xs opacity-80 mt-2">Awaiting payment</p>
+                   </div>
+
+                   <div class="bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-lg p-6 shadow-lg">
+                     <div class="flex items-center justify-between mb-2">
+                       <span class="text-sm font-medium opacity-90">Total Saved</span>
+                       <span class="w-8 h-8" [innerHTML]="ICONS.creditCard"></span>
+                     </div>
+                     <div class="text-3xl font-bold">$12,450</div>
+                     <p class="text-xs opacity-80 mt-2">This quarter</p>
+                   </div>
+                 </div>
+
+                 <!-- Quick Actions -->
+                 <div class="bg-white border border-gray-200 rounded-lg p-6 mb-8 shadow-sm">
+                   <h2 class="text-xl font-bold text-gray-800 mb-4">Quick Actions</h2>
+                   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                     <button (click)="activeView.set('rfq')" class="flex items-center gap-3 p-4 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors border border-blue-200">
+                       <span class="w-6 h-6 text-blue-600" [innerHTML]="ICONS.fileText"></span>
+                       <div class="text-left">
+                         <div class="font-semibold text-gray-800">Request Quote</div>
+                         <div class="text-xs text-gray-500">Get pricing for products</div>
+                       </div>
+                     </button>
+
+                     <button (click)="activeView.set('shipments')" class="flex items-center gap-3 p-4 bg-green-50 hover:bg-green-100 rounded-lg transition-colors border border-green-200">
+                       <span class="w-6 h-6 text-green-600" [innerHTML]="ICONS.truck"></span>
+                       <div class="text-left">
+                         <div class="font-semibold text-gray-800">Track Shipment</div>
+                         <div class="text-xs text-gray-500">View delivery status</div>
+                       </div>
+                     </button>
+
+                     <button (click)="activeView.set('payments')" class="flex items-center gap-3 p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors border border-purple-200">
+                       <span class="w-6 h-6 text-purple-600" [innerHTML]="ICONS.creditCard"></span>
+                       <div class="text-left">
+                         <div class="font-semibold text-gray-800">View Invoices</div>
+                         <div class="text-xs text-gray-500">Check payment history</div>
+                       </div>
+                     </button>
+                   </div>
+                 </div>
+
+                 <!-- Recent Shipments -->
+                 <div class="bg-white border border-gray-200 rounded-lg p-6 mb-8 shadow-sm">
+                   <div class="flex justify-between items-center mb-4">
+                     <h2 class="text-xl font-bold text-gray-800">Recent Shipments</h2>
+                     <button (click)="activeView.set('shipments')" class="text-blue-600 hover:text-blue-700 font-medium text-sm">View All →</button>
+                   </div>
+                   <div class="space-y-3">
+                     <div *ngFor="let shipment of shipments().slice(0, 3)" class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                       <div class="flex items-center gap-4">
+                         <span class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600" [innerHTML]="ICONS.truck"></span>
+                         <div>
+                           <div class="font-semibold text-gray-800">Shipment #{{ shipment.id }}</div>
+                           <div class="text-sm text-gray-500">To: {{ shipment.destination }}</div>
+                         </div>
+                       </div>
+                       <span class="text-xs font-medium px-3 py-1 rounded-full" [ngClass]="shipment.statusClass">{{ shipment.status }}</span>
+                     </div>
+                     <div *ngIf="shipments().length === 0" class="text-center py-8 text-gray-500">
+                       <p>No active shipments</p>
+                       <button (click)="activeView.set('rfq')" class="mt-2 text-blue-600 hover:text-blue-700 font-medium">Request a quote to get started</button>
+                     </div>
+                   </div>
+                 </div>
+
+                 <!-- Recommended Products -->
+                 <div class="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
+                   <h2 class="text-xl font-bold text-gray-800 mb-4">Recommended Products</h2>
+                   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                     <div *ngFor="let product of recommendations$ | async" class="bg-gradient-to-br from-gray-50 to-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-shadow">
+                       <div class="flex items-center justify-center mb-4 h-32 bg-gradient-to-br from-blue-100 to-blue-50 rounded-lg">
+                         <span class="text-4xl">📦</span>
+                       </div>
+                       <h3 class="text-lg font-bold text-gray-800 mb-2">{{ product.name }}</h3>
+                       <p class="text-sm text-gray-600 mb-4">{{ product.description }}</p>
+                       <button (click)="activeView.set('rfq')" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-medium transition-colors">Request Quote</button>
+                     </div>
+                   </div>
+                 </div>
+              </div>
+
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>

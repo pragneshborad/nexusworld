@@ -1,0 +1,32 @@
+<div class="p-6">
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold">Blog Management</h2>
+    <a routerLink="/admin/blog/add" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">Add Post</a>
+  </div>
+
+  <div class="bg-white shadow-md rounded-lg overflow-x-auto">
+    <table class="w-full table-auto">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Author</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Published Date</th>
+          <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200">
+        <tr *ngFor="let post of blogPosts$ | async">
+          <td class="px-6 py-4 whitespace-nowrap">{{ post.title }}</td>
+          <td class="px-6 py-4 whitespace-nowrap">{{ post.category }}</td>
+          <td class="px-6 py-4 whitespace-nowrap">{{ post.author }}</td>
+          <td class="px-6 py-4 whitespace-nowrap">{{ post.published_date }}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+            <a [routerLink]="['/admin/blog/edit', post.id]" class="text-blue-600 hover:text-blue-900">Edit</a>
+            <a href="#" (click)="deleteBlogPost(post.id)" class="text-red-600 hover:text-red-900 ml-4">Delete</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

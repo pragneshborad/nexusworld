@@ -1,0 +1,25 @@
+/* Fix for timeline line alignment */
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: 0.625rem; /* Adjust to center with the icon */
+  top: 1.25rem; /* Start below the icon */
+  bottom: 0;
+  width: 2px;
+  background-color: #e5e7eb; /* gray-200 */
+  transform: translateX(-50%);
+}
+
+.timeline-item:last-child::before {
+  display: none; /* Hide line for the last item */
+}
+
+/* Payment history table row hover effect */
+.payments-table tbody tr:hover {
+  background-color: #f9fafb; /* gray-50 */
+}
+
+/* Style for the timeline icon */
+.timeline-icon {
+  z-index: 10;
+}

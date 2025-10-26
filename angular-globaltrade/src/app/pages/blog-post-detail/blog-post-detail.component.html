@@ -1,0 +1,50 @@
+<div class="bg-white min-h-screen">
+  <div *ngIf="post(); else loadingOrError" class="container mx-auto px-6 py-12">
+    <div class="max-w-4xl mx-auto">
+      
+      <!-- Back Button -->
+      <a href="#" (click)="$event.preventDefault(); goBack()" class="inline-flex items-center text-blue-600 hover:underline mb-8">
+        <span class="w-5 h-5 mr-2" [innerHTML]="ICONS.arrowLeft"></span>
+        Back to All Posts
+      </a>
+      
+      <!-- Post Header -->
+      <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 leading-tight">{{ post().title }}</h1>
+      <div class="flex items-center my-6 text-gray-500">
+        <img class="h-12 w-12 rounded-full mr-4" [src]="post().author_avatar" [alt]="post().author">
+        <div>
+          <p class="font-semibold text-gray-800">{{ post().author }}</p>
+          <p>{{ post().date }} &middot; {{ post().category }}</p>
+        </div>
+      </div>
+
+      <!-- Featured Image -->
+      <img class="w-full h-auto rounded-xl shadow-lg my-8" [src]="post().image_url" [alt]="post().title">
+
+      <!-- Post Content -->
+      <div class="prose lg:prose-xl max-w-none" [innerHTML]="post().content"></div>
+    </div>
+  </div>
+
+  <ng-template #loadingOrError>
+    <div *ngIf="fetchError(); else loading" class="container mx-auto p-8">
+      <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-6 rounded-lg max-w-2xl mx-auto" role="alert">
+        <p class="font-bold">Error Loading Post</p>
+        <p>{{ fetchError() }}</p>
+        <a href="#" (click)="$event.preventDefault(); goBack()" class="inline-block mt-4 text-sm text-red-800 hover:underline">Return to Blog</a>
+      </div>
+    </div>
+    <ng-template #loading>
+      <div class="container mx-auto p-8 max-w-4xl animate-pulse">
+        <div class="h-8 bg-gray-200 rounded w-3/4 mb-6"></div>
+        <div class="h-12 bg-gray-200 rounded w-full mb-8"></div>
+        <div class="w-full h-96 bg-gray-200 rounded-lg mb-8"></div>
+        <div class="space-y-4">
+          <div class="h-4 bg-gray-200 rounded w-full"></div>
+          <div class="h-4 bg-gray-200 rounded w-full"></div>
+          <div class="h-4 bg-gray-200 rounded w-5/6"></div>
+        </div>
+      </div>
+    </ng-template>
+  </ng-template>
+</div>

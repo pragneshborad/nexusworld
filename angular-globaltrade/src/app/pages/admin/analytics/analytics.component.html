@@ -1,0 +1,39 @@
+<div class="p-6">
+  <h2 class="text-2xl font-bold mb-6">Analytics & Reports</h2>
+
+  <div class="bg-white shadow-md rounded-lg p-8">
+    <h3 class="text-lg font-semibold mb-4">Trade Volume by Country</h3>
+    <canvas id="tradeVolumeChart"></canvas>
+  </div>
+
+  <div class="bg-white shadow-md rounded-lg p-8 mt-6">
+    <h3 class="text-lg font-semibold mb-4">Demand Forecast</h3>
+    <canvas id="demandForecastChart"></canvas>
+  </div>
+
+  <div class="bg-white shadow-md rounded-lg p-8 mt-6">
+    <h3 class="text-lg font-semibold mb-4">Fraud Detection Report</h3>
+    <table class="w-full table-auto">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Transaction ID</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User ID</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Country</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fraud Score</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Is Fraud</th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200">
+        <tr *ngFor="let transaction of fraudTransactions">
+          <td class="px-6 py-4 whitespace-nowrap">{{ transaction.id }}</td>
+          <td class="px-6 py-4 whitespace-nowrap">{{ transaction.userId }}</td>
+          <td class="px-6 py-4 whitespace-nowrap">{{ transaction.amount | currency }}</td>
+          <td class="px-6 py-4 whitespace-nowrap">{{ transaction.country }}</td>
+          <td class="px-6 py-4 whitespace-nowrap">{{ transaction.score }}</td>
+          <td class="px-6 py-4 whitespace-nowrap">{{ transaction.isFraud ? 'Yes' : 'No' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

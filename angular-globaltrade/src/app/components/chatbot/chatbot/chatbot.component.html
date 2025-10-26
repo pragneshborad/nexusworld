@@ -1,0 +1,43 @@
+<div class="fixed bottom-20 right-5 md:right-10 z-50 transition-all duration-300 ease-out" [class.opacity-100]="isOpen" [class.opacity-0]="!isOpen" [class.invisible]="!isOpen">
+  <div class="w-80 md:w-96 h-[32rem] bg-white rounded-xl shadow-2xl flex flex-col border border-gray-200">
+    <!-- Header -->
+    <div class="bg-blue-600 text-white p-4 rounded-t-xl flex justify-between items-center">
+      <div class="flex items-center">
+        <span class="w-6 h-6 mr-2" [innerHTML]="ICONS.bot"></span>
+        <h3 class="font-bold text-lg">AI Trade Assistant</h3>
+      </div>
+      <button (click)="close.emit()" class="text-white hover:bg-blue-700 p-1 rounded-full" [innerHTML]="ICONS.close"></button>
+    </div>
+    
+    <!-- Messages -->
+    <div #chatContainer class="flex-1 p-4 overflow-y-auto bg-gray-50">
+      <div *ngFor="let msg of messages()" class="mb-4 flex" [ngClass]="{'justify-end': msg.role === 'user', 'justify-start': msg.role === 'model'}">
+        <div class="max-w-[80%] p-3 rounded-2xl" [ngClass]="{'bg-blue-500 text-white': msg.role === 'user', 'bg-gray-200 text-gray-800': msg.role === 'model'}" [innerHTML]="msg.text | safeHtml"></div>
+      </div>
+      <div *ngIf="isLoading()" class="flex justify-start">
+         <div class="bg-gray-200 text-gray-800 p-3 rounded-2xl"><span class="animate-pulse">...</span></div>
+      </div>
+    </div>
+
+    <!-- Suggestions -->
+    <div *ngIf="messages().length <= 1" class="p-2 border-t border-gray-200">
+      <div class="flex flex-wrap gap-2">
+        <button *ngFor="let suggestion of suggestions" (click)="sendSuggestion(suggestion)" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded-full">{{suggestion}}</button>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="p-3 border-t border-gray-200 bg-white rounded-b-xl">
+      <form (ngSubmit)="sendMessage()" class="flex items-center gap-2">
+        <div class="flex-1 relative">
+          <input type="text" [(ngModel)]="userInput" name="userInput" class="w-full pl-4 pr-12 py-3 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Ask anything...">
+          <button type="submit" [disabled]="isLoading() || !userInput.trim()" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 transition-all duration-200" [ngClass]="{'bg-blue-600 hover:bg-blue-700 text-white hover:scale-110': !isLoading() && userInput.trim(), 'bg-gray-300 text-gray-500 cursor-not-allowed': isLoading() || !userInput.trim()}">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

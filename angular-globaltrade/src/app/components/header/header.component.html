@@ -1,0 +1,107 @@
+<header class="bg-white shadow-sm sticky top-0 z-50">
+  <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+    <a routerLink="/home" class="flex items-center" [class.invisible]="isMobileMenuOpen()">
+      <img src="assets/logo-nexusworld.svg" alt="NexusWorld Logo" class="h-10">
+    </a>
+    <div class="hidden md:flex items-center space-x-8">
+      <a *ngFor="let link of navLinks"
+        [routerLink]="link.route"
+        routerLinkActive="!text-blue-600"
+        [routerLinkActiveOptions]="{exact: link.route === '/home'}"
+        class="text-gray-600 hover:text-blue-600 transition-all duration-300 flex items-center space-x-2">
+        <span [innerHTML]="link.icon"></span>
+        <span>{{ link.label }}</span>
+      </a>
+      <a routerLink="/portal" class="text-gray-600 hover:text-blue-600 transition-all duration-300">Client Portal</a>
+    </div>
+    <div class="hidden md:flex items-center space-x-4">
+        <a *ngIf="authService.isLoggedIn()" (click)="logout()" href="#" class="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 transition-all duration-300 shadow-md transform hover:scale-105">Logout</a>
+        <a *ngIf="!authService.isLoggedIn()" routerLink="/contact" routerLinkActive="bg-blue-800 shadow-inner" [routerLinkActiveOptions]="{exact: true}" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-all duration-300 shadow-md transform hover:scale-105">Get a Quote</a>
+
+      <div class="relative">
+        <button (click)="toggleLanguageDropdown()" class="text-gray-600 hover:text-blue-600 transition-all duration-300 flex items-center space-x-2">
+          <span>{{ currentLang() }}</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div *ngIf="isLanguageDropdownOpen()" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-20">
+          <a (click)="switchLanguage('en')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">English</a>
+          <a (click)="switchLanguage('es')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Español</a>
+        </div>
+      </div>
+    </div>
+    <!-- Mobile Menu Button -->
+    <button
+      *ngIf="!isMobileMenuOpen()"
+      (click)="toggleMobileMenu()"
+      class="md:hidden text-gray-800 p-2 relative focus:outline-none"
+      aria-label="Toggle menu">
+      <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div *ngIf="isMobileMenuOpen()" class="md:hidden">
+    <!-- Overlay -->
+    <div
+      class="fixed inset-0 bg-black/70 z-40"
+      (click)="closeMobileMenu()">
+    </div>
+
+    <!-- Full Width Sidebar -->
+    <div class="fixed top-0 left-0 w-full h-full bg-white z-50 overflow-y-auto">
+      <!-- Header -->
+      <div class="flex items-center justify-between p-6 border-b border-gray-200">
+        <a routerLink="/home" (click)="closeMobileMenu()" class="flex items-center">
+          <img src="assets/logo-nexusworld.svg" alt="NexusWorld Logo" class="h-10">
+        </a>
+        <button (click)="closeMobileMenu()" class="text-gray-600 hover:text-gray-900 p-2 hover:bg-gray-100 rounded-full transition-colors">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="py-8 px-4">
+        <a *ngFor="let link of navLinks"
+          [routerLink]="link.route"
+          (click)="closeMobileMenu()"
+          routerLinkActive="bg-blue-50 text-blue-600"
+          [routerLinkActiveOptions]="{exact: link.route === '/home'}"
+          class="flex items-center space-x-4 py-5 px-6 text-gray-800 hover:bg-blue-50 hover:text-blue-600 transition-all duration-200 rounded-xl mb-2 text-lg font-medium">
+          <span class="w-6 h-6 flex items-center justify-center" [innerHTML]="link.icon"></span>
+          <span>{{ link.label }}</span>
+        </a>
+        <!-- Auth Links for Mobile -->
+        <div class="border-t border-gray-200 mt-4 pt-4">
+          <a routerLink="/portal" (click)="closeMobileMenu()" class="flex items-center space-x-4 py-5 px-6 text-gray-800 hover:bg-blue-50 hover:text-blue-600 transition-all duration-200 rounded-xl mb-2 text-lg font-medium">
+            <span class="w-6 h-6 flex items-center justify-center" [innerHTML]="ICONS.login"></span>
+            <span>Client Portal</span>
+          </a>
+          <a *ngIf="authService.isLoggedIn()" href="#" (click)="logout()" class="flex items-center space-x-4 py-5 px-6 text-red-600 hover:bg-red-50 transition-all duration-200 rounded-xl mb-2 text-lg font-medium">
+            <span class="w-6 h-6 flex items-center justify-center" [innerHTML]="ICONS.logout"></span>
+            <span>Logout</span>
+          </a>
+        </div>
+      </nav>
+
+      <!-- Footer Button -->
+      <div class="px-6 pb-8">
+        <a routerLink="/contact"
+           (click)="closeMobileMenu()"
+           routerLinkActive="bg-blue-800"
+           [routerLinkActiveOptions]="{exact: false}"
+           class="flex items-center justify-center bg-blue-600 text-white px-6 py-4 rounded-xl hover:bg-blue-700 transition-all duration-300 shadow-lg font-semibold text-lg">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+          Get a Quote
+        </a>
+      </div>
+    </div>
+  </div>
+</header>

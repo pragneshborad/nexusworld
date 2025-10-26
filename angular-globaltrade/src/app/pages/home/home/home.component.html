@@ -1,0 +1,91 @@
+<!-- Hero Section with Video Background -->
+<section class="relative h-screen flex flex-col items-center justify-center text-center text-white overflow-hidden">
+
+  <!-- Video Background -->
+  <video #videoPlayer
+    src="https://videos.pexels.com/video-files/857294/857294-hd_1920_1080_25fps.mp4"
+    autoplay
+    loop
+    muted
+    playsinline
+    class="absolute top-0 left-0 w-full h-full object-cover z-0">
+    Your browser does not support the video tag.
+  </video>
+
+  <!-- Overlay for text readability -->
+  <div class="absolute top-0 left-0 w-full h-full bg-black opacity-50 z-10"></div>
+
+  <!-- Content -->
+  <div class="relative z-20 px-4 sm:px-6 lg:px-8">
+          <h1 class="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight mb-4 [text-shadow:_2px_2px_8px_rgb(0_0_0_/_50%)]">
+            {{ 'HOME.TITLE' | translate }}
+          </h1>    <p class="max-w-3xl mx-auto text-lg sm:text-xl md:text-2xl text-gray-200 mb-8 [text-shadow:_1px_1px_4px_rgb(0_0_0_/_50%)]">
+      Your trusted partner in worldwide logistics and supply chain solutions.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="/products" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-lg">
+        Explore Our Services
+      </a>
+      <a href="/contact" class="bg-transparent border-2 border-white hover:bg-white hover:text-blue-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition duration-300 ease-in-out">
+        Request a Quote
+      </a>
+    </div>
+  </div>
+
+</section>
+
+<!-- Testimonials Section with Quote Icon -->
+      <section class="bg-gray-50 py-20">
+        <div class="container mx-auto px-6 text-center">
+          <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
+            What our clients say about us
+          </h2>
+          <p class="text-gray-600 mb-16 max-w-2xl mx-auto">
+            Loraic Air freight service deliver the knowledge & opportunity to optimize every mile on every lane. Get full-service
+          </p>
+
+          <div class="testimonial-swiper swiper-container max-w-7xl mx-auto">
+            <div class="swiper-wrapper">
+              <div *ngFor="let testimonial of testimonials" class="swiper-slide">
+                <div class="relative bg-white p-8 pt-12 rounded-lg shadow-sm">
+                  
+                  <!-- Quote icon with decorative lines -->
+                  <div class="absolute -top-8 left-0 right-0 flex items-center justify-center">
+                    <div class="flex items-center w-full px-8">
+                      <div class="flex-1 h-px bg-blue-400"></div>
+                      <div class="bg-black p-4 px-5 mx-4">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"/>
+                        </svg>
+                      </div>
+                      <div class="flex-1 h-px bg-blue-400"></div>
+                    </div>
+                  </div>
+
+                  <!-- Testimonial title and stars -->
+                  <h3 class="text-xl font-bold text-gray-900 mb-3">Great Service</h3>
+                  <div class="flex justify-center gap-1 mb-6">
+                    <span *ngFor="let star of [1,2,3,4,5]" class="text-blue-400 text-lg">★</span>
+                  </div>
+
+                  <!-- Testimonial text -->
+                  <p class="text-gray-600 mb-8 leading-relaxed text-sm">
+                    {{ testimonial.quote }}
+                  </p>
+
+                  <!-- Name and designation -->
+                  <div class="mt-auto pt-4 border-t border-gray-100">
+                    <p class="font-bold text-blue-500 text-lg">{{ testimonial.name }}</p>
+                    <p class="text-gray-500 text-sm">{{ testimonial.title }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Add Pagination -->
+            <div class="swiper-pagination"></div>
+            <!-- Add Navigation -->
+            <div class="swiper-button-next"></div>
+            <div class="swiper-button-prev"></div>
+          </div>
+        </div>
+      </section>
